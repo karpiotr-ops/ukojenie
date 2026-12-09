@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ukojenie – ból przewlekły</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: spokojny, ciepły, rzeczowy – jak dobry fizjoterapeuta, który tłumaczy neurologię bólu.
+   IDEA: kieszonkowy zeszyt terapii – codzienny wpis, lekcja, ćwiczenie.
+   PICTURE: duża tarcza bólu (0–10), która łagodnieje wraz z wynikiem; oddychające koło w ćwiczeniach.
+   COLOUR and TYPE: jasna mglista zieleń jako tło, szarozielony morski, piaskowy drugi kolor; bez czerwieni; zaokrąglony Nunito.
+   LAYOUT: aplikacja jednokolumnowa, dolny pasek zakładek, panele pełnoekranowe dla lekcji i ćwiczeń. */
+:root{color-scheme:light dark;--bg:light-dark(#e2ede5,#0f1c1b);--card:light-dark(#f2f8f3,#172826);--ink:light-dark(#22332f,#e2ece9);--mute:light-dark(#587069,#9db5af);--sea:light-dark(#3a675f,#9cc9be);--seaBg:light-dark(#5b8a7f,#17302d);--acc:light-dark(#4a7d73,#8fc4b8);--onAcc:light-dark(#fff,#0f1c1b);--sand:light-dark(#a88d66,#d6c09c);--line:light-dark(#cfe0d5,#25403c);--soft:light-dark(#d6e7dc,#1d3532);--sh:0 10px 28px -18px rgba(38,82,66,.45)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:132px}
+h1,h2,h3{line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,6vw,40px);font-weight:800}h2{font-size:22px;font-weight:800}h3{font-size:17px;font-weight:700}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:999px;border:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{background:var(--acc);color:var(--onAcc);font-weight:800;padding:0 22px;box-shadow:var(--sh)}.btn.ghost{background:var(--soft);color:var(--sea)}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(4vw,16px)}
+.card{background:var(--card);border-radius:26px;padding:22px;box-shadow:var(--sh)}
+.mute{color:var(--mute)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:linear-gradient(165deg,color-mix(in srgb,var(--seaBg) 82%,#fff),var(--seaBg));color:#fff;padding:22px 0 54px;position:relative}
+.wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:40px;display:block}
+.top .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:800;font-size:18px;letter-spacing:-.01em}
+.sync{font-size:13px;opacity:.8}
+.top h1{margin-top:18px;color:#fff}
+.top p{margin:8px 0 0;opacity:.85;max-width:52ch}
+</style>
+<header class="top"><div class="wrap">
+  <div class="row"><span class="brand">Ukojenie</span><span class="sync" id="sync">Łączenie…</span></div>
+  <h1 id="hello">Cześć</h1>
+  <p id="sub">Krótki wpis, jedna lekcja, jedno ćwiczenie. Tyle wystarczy na dziś.</p>
+</div><svg class="wave" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22 C 200 2 400 38 600 20 S 1000 4 1200 18 V40 H0Z" fill="var(--bg)"/></svg></header>
+
+<style>
+.view{display:none;padding-top:8px}.view.on{display:block}
+.dialwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:640px){.dialwrap{grid-template-columns:170px minmax(0,1fr);align-items:center;gap:22px}}
+.ci{padding:16px 18px}.ci h2{font-size:20px}.ci .field{margin:8px 0}.ci textarea{padding:9px 12px}.ci input[type=range]{height:34px}.ci .chip{min-height:38px;font-size:14px;padding:0 12px}
+@media(max-width:639px){.ci .dial{max-width:132px}.ci .dial .num b{font-size:38px}}
+.dial{width:100%;max-width:170px;aspect-ratio:1;margin:0 auto;position:relative}
+.dial svg{width:100%;height:100%}
+.dial .num{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.dial .num b{font-size:46px;line-height:1;font-weight:800}
+.dial .num span{font-size:14px;color:var(--mute)}
+.field{margin:14px 0}.field label{display:flex;justify-content:space-between;font-weight:700;font-size:15px}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:-6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{background:var(--soft);color:var(--ink);padding:0 14px;font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--sea);color:var(--bg)}
+textarea{width:100%;font:16px/1.5 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:12px;resize:vertical}
+.saved{font-size:14px;color:var(--mute);margin-left:10px}
+.plan{display:grid;gap:12px;margin-top:18px}
+.tile{display:flex;gap:14px;align-items:center;text-align:left;background:var(--card);padding:16px;border-radius:22px;color:var(--ink);width:100%;box-shadow:var(--sh)}
+.tile .ic{flex:none;width:46px;height:46px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--sea)}
+.tile small{display:block;color:var(--mute);font-size:13px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px;text-align:center;font-size:13px;color:var(--mute)}
+.week i{display:block;height:10px;border-radius:5px;background:var(--line);margin-top:4px}.week i.on{background:var(--acc)}
+.warn{margin-top:18px;font-size:14px;background:var(--soft);box-shadow:none}
+.done{animation:rise .6s ease-out both}.done h2{font-size:21px;margin-bottom:8px}.done p{margin:0 0 10px}
+.done .meta{font-size:13px;color:var(--mute);margin-bottom:6px}.done .warm{font-size:17px;line-height:1.5}
+.done .delta{display:inline-block;background:var(--soft);color:var(--sea);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700;margin-bottom:10px}
+.done .ctl{justify-content:flex-start;margin-top:4px}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+<main class="wrap">
+<section class="view" id="v-dzis">
+  <div class="card ci">
+    <div class="dialwrap">
+      <div class="dial" id="dial"><svg viewBox="0 0 200 200" id="dialSvg"></svg><div class="num"><b id="dialNum">–</b><span id="dialLbl">ból teraz</span></div></div>
+      <form id="checkin">
+        <h2 id="ciTitle">Jak się dziś czujesz?</h2>
+        <div class="field"><label for="pain">Ból <span id="painV">5</span></label><input type="range" id="pain" min="0" max="10" value="5"><div class="scale"><span>brak</span><span>najgorszy</span></div></div>
+        <div class="field"><label for="anx">Lęk / napięcie <span id="anxV">5</span></label><input type="range" id="anx" min="0" max="10" value="5"><div class="scale"><span>spokój</span><span>bardzo duży</span></div></div>
+        <div class="field"><label>Nastrój</label><div class="chips" id="mood"></div></div>
+        <div class="field"><label for="note">Notatka <span class="mute small">opcjonalnie</span></label><textarea id="note" rows="2" placeholder="Co dziś wpływało na ból? Sen, stres, ruch…"></textarea></div>
+        <button class="btn" type="submit">Zapisz wpis</button><span class="saved" id="savedMsg"></span>
+      </form>
+      <div class="done" id="ciDone" hidden aria-live="polite"></div>
+    </div>
+  </div>
+  <h2 style="margin-top:26px">Twój plan na dziś</h2>
+  <div class="plan" id="plan"></div>
+  <div class="card" style="margin-top:14px"><h3>Ten tydzień</h3><div class="week" id="week"></div><p class="small mute" style="margin:10px 0 0">Kropka oznacza dzień z co najmniej jednym ćwiczeniem.</p></div>
+  <div class="card warn"><b>Najpierw lekarz.</b> Ta aplikacja wspiera pracę z bólem neuroplastycznym, ale nie zastępuje diagnozy. Jeśli ból jest nowy, po urazie, towarzyszy mu gorączka, utrata czucia lub siły, problemy z pęcherzem albo niewyjaśniony spadek wagi – skonsultuj się z lekarzem. W nagłej sytuacji dzwoń pod <b>112</b>.</div>
+</section>
+
+<style>
+.lessons{display:grid;gap:10px}
+.lesson .ic{font-weight:800;font-size:17px}
+.lesson.done .ic{background:var(--acc);color:var(--onAcc)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:10px 0 18px}.bar i{display:block;height:100%;background:var(--acc);border-radius:4px}
+</style>
+<section class="view" id="v-lekcje">
+  <h2>Lekcje</h2>
+  <p class="mute">Krótkie rozdziały o tym, jak mózg wytwarza ból – i jak może go „oduczyć się”. Czytaj po kolei, jedną dziennie.</p>
+  <div class="bar"><i id="lessBar" style="width:0"></i></div>
+  <div class="lessons" id="lessonList"></div>
+</section>
+
+<section class="view" id="v-cwiczenia">
+  <h2>Ćwiczenia</h2>
+  <p class="mute">Codzienna praktyka uczy układ nerwowy, że ciało jest bezpieczne. Wybierz jedno, które dziś pasuje.</p>
+  <div class="plan" id="exList"></div>
+  <div class="card" style="margin-top:16px"><h3>Ustawienia ćwiczeń</h3>
+    <div><label class="toggle" style="color:var(--ink)" id="guideRow" hidden><input type="checkbox" id="guidePref"> Prowadzenie głosem</label></div>
+    <p class="small mute" id="guideNote" hidden style="margin:6px 0">Prowadzenie głosem działa w przeglądarce na claude.ai. Tutaj ćwiczenia działają z samym tekstem.</p>
+    <div><label class="toggle" style="color:var(--ink)"><input type="checkbox" id="breathPref"> Dźwięk wdechu i wydechu</label></div>
+    <div><label class="toggle" style="color:var(--ink)"><input type="checkbox" id="soundPref"> Dźwięki natury (woda, ptaki)</label></div>
+    <div class="field" style="margin:4px 0 0"><label for="volPref">Głośność dźwięków <span id="volV" class="mute">60%</span></label><input type="range" id="volPref" min="0" max="100" step="5" value="60"></div>
+  </div>
+</section>
+
+<style>
+.fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--mute);margin-bottom:6px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--acc)}
+.legend span.a::before{background:var(--sand)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--card);border-radius:20px;padding:14px;box-shadow:var(--sh)}
+.stat b{display:block;font-size:clamp(22px,6vw,30px);font-weight:800;white-space:nowrap}.stat span{font-size:13px;color:var(--mute)}
+.entries{display:grid;gap:8px;margin-top:14px}
+.entry{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:10px 14px;color:var(--ink);width:100%}
+.entry .d{font-weight:700;font-size:14px;white-space:nowrap}.entry .n{font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.entry .p{font-weight:800;font-size:20px;white-space:nowrap}
+.empty{text-align:center;padding:30px 10px;color:var(--mute)}
+</style>
+<section class="view" id="v-dziennik">
+  <h2>Dziennik bólu</h2>
+  <div class="stats" id="stats"></div>
+  <div class="card"><div class="legend"><span>Ból</span><span class="a">Lęk / napięcie</span></div><div class="fig"><svg id="chart"></svg></div><p class="small mute" style="margin:6px 0 0">Ostatnie 30 dni. Szukaj trendu, nie pojedynczych dni – wahania są normalną częścią zdrowienia.</p></div>
+  <div class="entries" id="entries"></div>
+  <h3 style="margin-top:24px" id="flareH" hidden>Trudne chwile</h3>
+  <p class="small mute" id="flareP" hidden style="margin:4px 0 0">Notatki zapisane po użyciu SOS. Szukaj powtarzających się wyzwalaczy.</p>
+  <div class="entries" id="flares"></div>
+</section>
+</main>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-radius:22px 22px 0 0;box-shadow:0 -8px 24px -18px rgba(38,82,66,.5);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 10px;font-size:12px;font-weight:700;color:var(--mute);text-decoration:none;min-height:56px}
+.tabs a svg{width:24px;height:24px}
+.tabs a[aria-current=page]{color:var(--acc)}
+</style>
+<nav class="tabs" aria-label="Sekcje">
+  <a href="#dzis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Dziś</a>
+  <a href="#lekcje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>Lekcje</a>
+  <a href="#cwiczenia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Ćwiczenia</a>
+  <a href="#dziennik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M6 16l4-5 4 3 5-7"/></svg>Dziennik</a>
+</nav>
+
+<style>
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:10;overflow-y:auto;display:none}
+.sheet.on{display:block}
+.sheet .bar2{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:1}
+.sheet .bar2 .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px}
+.x{background:var(--soft);color:var(--sea);width:44px;font-size:22px;font-weight:700}
+.read{padding:24px 0 60px;font-size:17px;max-width:64ch}
+.read h2{font-size:28px;margin-bottom:14px}.read p{margin:0 0 14px}
+.keep{background:var(--soft);border-radius:16px;padding:16px;margin:20px 0;font-weight:600}
+.run{text-align:center;padding:24px 0 60px}
+.orb{width:min(66vw,260px);aspect-ratio:1;margin:30px auto 34px;border-radius:50%;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--acc) 30%,var(--card)),color-mix(in srgb,var(--acc) 14%,var(--bg)) 72%);border:1.5px solid color-mix(in srgb,var(--acc) 35%,transparent);box-shadow:0 0 0 16px color-mix(in srgb,var(--acc) 7%,transparent),0 0 0 36px color-mix(in srgb,var(--acc) 4%,transparent);transform:scale(.6);transition:transform 4s ease-in-out}
+.orb.big{transform:scale(1)}
+.step{font-size:20px;font-weight:600;min-height:4.5em;max-width:34ch;margin:0 auto;text-wrap:balance}
+.prog{height:6px;background:var(--line);border-radius:3px;max-width:320px;margin:18px auto}.prog i{display:block;height:100%;background:var(--acc);width:0;border-radius:3px}
+.ctl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.toggle{display:inline-flex;gap:8px;align-items:center;font-size:15px;color:var(--mute);min-height:44px}
+.toggle input{width:20px;height:20px;accent-color:var(--acc)}
+.msg{font-size:clamp(22px,5vw,28px);font-weight:700;max-width:26ch;margin:30px auto;text-wrap:balance;min-height:5em;display:grid;place-items:center}
+</style>
+<style>
+.sos{position:fixed;right:14px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:6;display:flex;align-items:center;gap:6px;background:var(--card);color:var(--sea);border:0;border-radius:22px;padding:0 14px;font-weight:700;font-size:14px;box-shadow:0 6px 18px -8px rgba(20,40,36,.35)}
+.sos svg{width:18px;height:18px}
+.after{display:none}.after.on{display:block}
+.choices{display:grid;gap:10px;max-width:360px;margin:16px auto 0}
+.emerg{font-size:13px;color:var(--mute);margin-top:22px}
+.voices{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.volrow{display:flex;align-items:center;gap:12px;max-width:320px;margin:0 auto;font-size:15px;color:var(--mute)}.volrow input{flex:1}
+</style>
+<button class="sos" id="sosBtn" aria-label="SOS – trudna chwila: oddech i myśli bezpieczeństwa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-1"/><path d="M2 17c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-1" opacity=".5"/></svg>SOS</button>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="bar2"><div class="wrap"><h3 id="sheetTitle"></h3><button class="x" id="closeSheet" aria-label="Zamknij">×</button></div></div>
+  <div class="wrap" id="sheetBody"></div>
+</div>
+
+<script src="dzwieki.js"></script>
+<script>
+{
+const LESSONS=[
+{t:"Ból to alarm, nie miernik uszkodzeń",m:"5 min",b:[
+"Ból nie powstaje w plecach, kolanie czy głowie. Powstaje w mózgu. Tkanki wysyłają sygnały, ale to mózg decyduje, czy – i jak mocno – poczujesz ból. Robi to po to, by cię chronić.",
+"Dlatego ból tak słabo odpowiada skali uszkodzenia. Żołnierze z poważnymi ranami czasem nie czują bólu w trakcie walki, a ktoś inny cierpi przy drobnym skaleczeniu papierem. Mózg ocenia nie tylko sygnał z ciała, ale też sytuację: czy jestem bezpieczny?",
+"Wyobraź sobie czujnik dymu. Dobry reaguje na pożar. Przewrażliwiony wyje przy każdej przypalonej grzance. Przy bólu przewlekłym system alarmowy często działa jak ten drugi czujnik.",
+"To dobra wiadomość: skoro alarm jest ustawiany przez mózg, można go przestawić."],k:"Ból jest prawdziwy – ale nie zawsze oznacza, że w ciele dzieje się coś groźnego."},
+{t:"Czym jest ból neuroplastyczny",m:"6 min",b:[
+"Mózg uczy się przez powtarzanie. Kiedy ból pojawia się wiele razy, połączenia nerwowe, które go wytwarzają, wzmacniają się – podobnie jak przy nauce jazdy na rowerze. Ból może zostać, choć pierwotny uraz dawno się zagoił.",
+"Taki ból nazywa się neuroplastycznym (albo nociplastycznym). Dotyczy wielu osób z przewlekłym bólem pleców, szyi, głowy, z fibromialgią czy zespołem jelita drażliwego.",
+"W badaniu klinicznym opublikowanym w JAMA Psychiatry (Ashar i wsp., 2022) osoby z przewlekłym bólem pleców przeszły terapię przeprocesowania bólu (PRT). Około dwie trzecie z nich po leczeniu nie miało bólu lub miało go niewiele – znacznie więcej niż w grupach porównawczych.",
+"Ból neuroplastyczny nie jest „wymyślony” ani „w głowie” w potocznym sensie. Jest prawdziwy, tylko jego źródłem są wyuczone ścieżki nerwowe, a nie uszkodzona tkanka."],k:"Mózg nauczył się bólu – więc może się go oduczyć."},
+{t:"Skąd wiedzieć, że to ból neuroplastyczny?",m:"5 min",b:[
+"Nie ma jednego testu, ale są wskazówki. Im więcej ich pasuje, tym bardziej prawdopodobne, że mózg podtrzymuje ból bez uszkodzenia tkanek:",
+"• ból zaczął się w okresie stresu lub bez wyraźnego urazu • lekarz nie znalazł przyczyny strukturalnej albo zmiany w badaniach nie tłumaczą bólu • ból przemieszcza się lub pojawia w różnych miejscach • jest symetryczny (np. oba kolana) • zmienia się z dnia na dzień, z emocjami, porą dnia • nasila się na samą myśl o czynności • ustępuje, gdy jesteś zajęty czymś przyjemnym.",
+"Zmiany w rezonansie (wypukliny, zwyrodnienia) bardzo często występują u ludzi, którzy nie czują żadnego bólu. Same w sobie nie dowodzą, że to one są przyczyną.",
+"Spisz własne dowody. Przekonanie, że ciało jest w gruncie rzeczy bezpieczne, jest fundamentem całej dalszej pracy."],k:"Zbieraj dowody, że twoje ciało jest bezpieczne."},
+{t:"Błędne koło bólu i strachu",m:"5 min",b:[
+"Ból wywołuje strach: „Co się dzieje? A jeśli to się pogorszy?”. Strach to sygnał zagrożenia dla mózgu. A gdy mózg czuje zagrożenie, wzmacnia alarm – czyli ból.",
+"Tak powstaje koło: ból → strach i napięcie → więcej bólu. Do tego dochodzi unikanie ruchu, ciągłe sprawdzanie ciała, szukanie przyczyny. Każde z nich mówi mózgowi: „jest niebezpiecznie”.",
+"Celem nie jest walka z bólem ani zmuszanie się do ignorowania go. Celem jest zmiana reakcji: z lęku na spokój, ciekawość, a nawet lekkość.",
+"Za każdym razem, gdy spotykasz ból bez paniki, osłabiasz to koło."],k:"Strach podsyca ból. Spokój go wycisza."},
+{t:"Śledzenie somatyczne",m:"6 min",b:[
+"To główne narzędzie terapii przeprocesowania bólu. Polega na obserwowaniu doznań w ciele z poczuciem bezpieczeństwa – przez kilka minut, bez prób ich zmieniania.",
+"Trzy składniki: uważność (patrzysz na doznanie jak naukowiec – gdzie jest, jakie ma brzegi, czy pulsuje), przekazywanie bezpieczeństwa (przypominasz sobie, że to doznanie nie jest groźne) i ponowna ocena (traktujesz je z ciekawością zamiast z lękiem).",
+"Nie chodzi o to, żeby ból zniknął podczas ćwiczenia. Czasem zniknie, czasem się wzmocni, czasem przesunie. Każdy wynik jest w porządku – zmiana pokazuje, że ból jest procesem w mózgu, a nie stałym uszkodzeniem.",
+"Ćwicz krótko i często. 3–5 minut kilka razy dziennie działa lepiej niż jedna długa sesja."],k:"Patrz na ból z ciekawością i spokojem – to sygnał bezpieczeństwa dla mózgu."},
+{t:"Emocje, stres i ból",m:"6 min",b:[
+"Te same obszary mózgu przetwarzają ból fizyczny i ból emocjonalny. Tłumiona złość, presja, perfekcjonizm i ciągłe zamartwianie się utrzymują układ nerwowy w gotowości.",
+"Wiele osób z przewlekłym bólem jest bardzo sumiennych, wymagających od siebie i dbających o innych kosztem siebie. To nie wada – ale trwałe napięcie, które mózg odczytuje jako zagrożenie.",
+"Pomaga ekspresyjne pisanie: przez 10–15 minut piszesz bez cenzury, co czujesz. Bez dbania o styl. Potem możesz tekst zniszczyć – chodzi o wyrażenie, nie o zapis.",
+"Pomaga też łagodność wobec siebie: mówienie do siebie tak, jak do przyjaciela."],k:"Ciało słyszy to, czego nie mówisz na głos."},
+{t:"Wracanie do ruchu i aktywności",m:"5 min",b:[
+"Unikanie czynności, które „mogą zaszkodzić”, uczy mózg, że są groźne. Z czasem lista rzeczy, których się boisz, rośnie.",
+"Powrót polega na stopniowym, spokojnym wykonywaniu tych czynności z przekonaniem, że ciało jest bezpieczne. Jeśli ból się pojawi, zareaguj jak w śledzeniu somatycznym: ciekawość zamiast paniki.",
+"Zacznij od małych kroków, ale nie traktuj ich jak testów. Nie sprawdzaj co chwilę, jak się czujesz. Skup się na samej czynności – na spacerze, rozmowie, widoku.",
+"Robienie rzeczy, które sprawiają przyjemność, to nie nagroda po wyzdrowieniu. To część leczenia."],k:"Ruch z poczuciem bezpieczeństwa to lekcja dla mózgu."},
+{t:"Nawroty są częścią drogi",m:"5 min",b:[
+"Zdrowienie rzadko idzie w linii prostej. Ból może wrócić po stresującym tygodniu albo nasilić się właśnie wtedy, gdy zaczyna być lepiej – mózg sprawdza, czy alarm na pewno nie jest potrzebny.",
+"Nawrót nie oznacza, że metoda nie działa ani że coś się uszkodziło. To okazja, by jeszcze raz przećwiczyć spokojną reakcję.",
+"Gdy ból wraca: przypomnij sobie swoje dowody bezpieczeństwa, zrób śledzenie somatyczne, sprawdź, co cię ostatnio stresuje, i bądź dla siebie łagodny.",
+"Patrz na trend w dzienniku z kilku tygodni, nie na jeden zły dzień."],k:"Zły dzień to nie porażka. To kolejna lekcja dla mózgu."}];
+
+const SOMATIC=[
+["Usiądź lub połóż się wygodnie. Jeśli chcesz, zamknij oczy.",15],
+["Weź kilka spokojnych oddechów. Wdech.... i spokojny wydech.... Wdech.... i spokojny wydech.... Niech wydech będzie trochę dłuższy niż wdech.",32],
+["Skieruj uwagę na miejsce, w którym czujesz ból lub dyskomfort. Nie próbuj go zmieniać.",25],
+["Przyjrzyj mu się z ciekawością, jak naukowiec. Czy jest ostry, tępy, pulsujący? Czy ma wyraźne brzegi?",35],
+["Zauważ, czy doznanie się przesuwa, zmienia siłę albo temperaturę. Każda zmiana jest w porządku.",35],
+["Przypomnij sobie: to doznanie jest bezpieczne. Twoje ciało jest silne. Mózg uczy się, że nie ma zagrożenia. Wdech.... i spokojny wydech....",38],
+["Jeśli pojawia się napięcie albo lęk, po prostu je zauważ i wróć do oddechu. Wdech.... i spokojny wydech.... Nie musisz niczego osiągać.",34],
+["Zostań z doznaniem jeszcze chwilę. Z lekkością, nawet z odrobiną uśmiechu.",30],
+["Wdech.... i spokojny wydech.... Powoli poszerz uwagę na całe ciało i pomieszczenie wokół. Kiedy zechcesz, otwórz oczy.",24]];
+const SAFE=["Moje ciało jest silne i bezpieczne.","Ten ból to fałszywy alarm. Mózg może go wyłączyć.","Mogę poczuć to doznanie i nic złego się nie stanie.","Nie muszę z niczym walczyć. Mogę tylko obserwować.","Każdy spokojny moment uczy mój mózg czegoś nowego.","Wahania są normalne. Idę w dobrą stronę.","Jestem dla siebie łagodny, tak jak dla przyjaciela.","Ruch jest dla mnie bezpieczny."];
+const PMR=[
+["Usiądź lub połóż się wygodnie. Napinaj mięśnie tylko delikatnie, na mniej więcej jedną trzecią siły. Jeśli jakieś miejsce boli, pomiń je i po prostu oddychaj.",16],
+["Weź spokojny wdech… i powolny, długi wydech.",10],
+["Zaciśnij lekko dłonie w pięści. Poczuj napięcie w dłoniach i przedramionach.",9,1],
+["Puść. Pozwól dłoniom się otworzyć. Zauważ różnicę między napięciem a rozluźnieniem.",22],
+["Unieś delikatnie barki w stronę uszu.",8,1],
+["Teraz opuść je. Niech opadną, ciężkie i swobodne.",22],
+["Lekko zmarszcz czoło i przymknij mocniej powieki.",8,1],
+["Rozluźnij. Wygładź czoło, rozluźnij szczękę. Język spoczywa swobodnie.",22],
+["Lekko napnij mięśnie brzucha.",8,1],
+["Puść. Niech brzuch swobodnie unosi się z każdym oddechem.",22],
+["Napnij delikatnie uda i przyciągnij palce stóp do siebie.",9,1],
+["Rozluźnij. Poczuj, jak nogi stają się ciężkie i ciepłe.",22],
+["Przejdź uwagą przez całe ciało, od stóp do głowy. Jeśli gdzieś zostało napięcie, pozwól mu odpłynąć z wydechem.",26],
+["Zauważ, jak się teraz czujesz. Kiedy zechcesz, otwórz oczy.",12]];
+const GROUND=[
+["Rozejrzyj się powoli. Nazwij w myślach pięć rzeczy, które widzisz.",22],
+["Teraz cztery rzeczy, których możesz dotknąć. Poczuj ich fakturę.",22],
+["Trzy dźwięki, które słyszysz – bliskie i dalekie.",20],
+["Dwa zapachy. Jeśli żadnego nie czujesz, przypomnij sobie ulubiony.",16],
+["I jedna rzecz: smak w ustach albo jedna dobra myśl o sobie.",14]];
+const PROMPTS=["Co mnie ostatnio złości, nawet jeśli „nie powinno”?","Czego się obawiam w najbliższych tygodniach?","Komu czegoś nie powiedziałem i co bym powiedział?","Co bym zrobił, gdyby ból zniknął jutro?","Gdzie w moim życiu wymagam od siebie za dużo?"];
+const EX=[
+{id:"somatic",t:"Śledzenie somatyczne",d:"Prowadzone, ok. 4 min",ic:"◎"},
+{id:"breath",t:"Oddech",d:"4–2–6 lub pro 4–4–10–2, 3 min",ic:"○"},
+{id:"pmr",t:"Relaksacja mięśni",d:"Skrócona, łagodna, ok. 5 min",ic:"≈"},
+{id:"write",t:"Ekspresyjne pisanie",d:"10 min bez cenzury",ic:"✎"},
+{id:"safe",t:"Wiadomości bezpieczeństwa",d:"Krótkie zdania na trudną chwilę",ic:"♡"}];
+const MOODS=["Bardzo źle","Słabo","Tak sobie","Dobrze","Świetnie"];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>ymd(new Date());
+const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const fmt=(s,o={day:"numeric",month:"short"})=>parse(s).toLocaleDateString("pl-PL",o);
+
+let S={entries:{},lessons:[],sessions:[],writings:[],flares:[]};
+let col=null,tts=null,mode="local",editDate=today(),mood=2;
+
+/* --- zapis --- */
+const LK="ukojenie-v1";
+function loadLocal(){try{const r=localStorage.getItem(LK);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}}
+const busy={};
+async function put(id,data){
+  if(!col){saveLocal();return}
+  while(busy[id])await busy[id];
+  busy[id]=col.doc(id).set(data).catch(e=>{setSync("Błąd zapisu – spróbuj ponownie")}).finally(()=>{busy[id]=null});
+  await busy[id];
+}
+function setSync(t){$("#sync").textContent=t}
+function fromDocs(docs){
+  const n={entries:{},lessons:[],sessions:[],writings:[],flares:[]};
+  for(const d of docs){const v=d.data();if(!v)continue;
+    if(d.id.startsWith("d-"))n.entries[d.id.slice(2)]=v;
+    else if(d.id==="progress"){n.lessons=Array.isArray(v.lessons)?v.lessons:[];n.sessions=Array.isArray(v.sessions)?v.sessions:[]}
+    else if(d.id.startsWith("w-"))n.writings.push(v)
+    else if(d.id.startsWith("f-"))n.flares.push(v)}
+  n.flares.sort((a,b)=>(b.ts||0)-(a.ts||0));
+  n.writings.sort((a,b)=>(b.ts||0)-(a.ts||0));S=n;renderAll();
+}
+/* poza claude.ai: głos przeglądarki (Web Speech API), polski głos kobiecy, jeśli jest dostępny */
+function webTTS(){
+  const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance)return null;
+  const pickV=()=>{const v=ss.getVoices().filter(x=>/^pl/i.test(x.lang)),male=/marek|krzysztof|jacek|adam|jan\b|male/i,f=v.filter(x=>!male.test(x.name));return f.find(x=>/zofia|agnieszka|maja|ewa/i.test(x.name)&&/natural|neural|online/i.test(x.name))||f.find(x=>/zosia|paulina|zofia|agnieszka|maja|ewa/i.test(x.name))||f.find(x=>/google/i.test(x.name))||f[0]||v[0]||null};
+  return{speak:(t,o={})=>new Promise(res=>{const u=new SpeechSynthesisUtterance(t);u.lang="pl-PL";const v=pickV();if(v)u.voice=v;u.rate=Math.max(.6,(o.rate||1)*1.05);u.onend=u.onerror=()=>res();ss.speak(u)}),stop:()=>{try{ss.cancel()}catch(e){}}};
+}
+async function connect(){
+  if(!window.claude||!claude.use){setSync("Zapis w tej przeglądarce");tts=webTTS();renderVoices();return}
+  claude.use("tts").then(t=>{tts=t;renderVoices()}).catch(()=>{tts=null;renderVoices()});
+  try{
+    const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+    const uid=db&&user?await user.id():null;
+    if(!uid){setSync("Zapis w tej przeglądarce");return}
+    col=db.collection("data/users/"+uid);mode="db";setSync("Synchronizacja…");
+    const tm=setTimeout(()=>setSync("Brak połączenia – dane mogą być nieaktualne"),10000);
+    col.onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(tm);setSync("Zapisano w Twoim koncie")}fromDocs(s.docs)},e=>{clearTimeout(tm);col=null;setSync("Zapis w tej przeglądarce")});
+  }catch(e){setSync("Zapis w tej przeglądarce")}
+}
+const saveProgress=()=>put("progress",{lessons:S.lessons,sessions:S.sessions.slice(-400)});
+function logSession(kind,min){S.sessions.push({date:today(),kind,min});saveProgress();renderAll()}
+
+/* --- tarcza --- */
+function drawDial(v){
+  const r=82,c=2*Math.PI*r,frac=v==null?0:v/10;
+  $("#dialSvg").innerHTML=`<circle cx="100" cy="100" r="${r}" fill="none" stroke="var(--line)" stroke-width="16"/>`+
+  `<circle cx="100" cy="100" r="${r}" fill="none" stroke="var(--acc)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${c*frac} ${c}" transform="rotate(-90 100 100)" style="transition:stroke-dasharray .5s"/>`+
+  `<circle cx="100" cy="100" r="58" fill="var(--soft)"/>`;
+  $("#dialNum").textContent=v==null?"–":v;
+}
+
+/* --- dziś: wzmocnienie po wpisie --- */
+let editing=false;
+const pick=(a,seed)=>a[seed%a.length];
+function prevEntry(d){const k=Object.keys(S.entries).filter(x=>x<d).sort().pop();return k?S.entries[k]:null}
+function entryStreak(d){let n=0;const b=parse(d);for(let i=0;i<400;i++){const k=ymd(new Date(b.getFullYear(),b.getMonth(),b.getDate()-i));if(S.entries[k])n++;else break}return n}
+function cheer(e){
+  const seed=parse(e.date).getDate(),p=e.pain,a=e.anx,m=e.mood,pr=prevEntry(e.date),st=entryStreak(e.date);
+  const head=st>=3?`${st} dni z rzędu ✓`:pick(["Dziękuję za tę chwilę","Wpis zapisany ✓","Dobrze, że tu jesteś"],seed);
+  const reinf=st>=3?"Codziennie sprawdzasz, jak się masz. Ta regularność naprawdę się liczy.":
+    pick(["Zatrzymanie się przy sobie to już jest dbanie o siebie.","Samo zauważenie, jak się masz, uspokaja układ nerwowy.","Każdy wpis to mała lekcja uważności dla mózgu."],seed);
+  let warm;
+  if(p>=7) warm=pick(["Dziś boli mocno i masz prawo mieć go dość. Nie musisz dziś niczego naprawiać – wystarczy łagodność wobec siebie.","To trudny dzień. Ból jest prawdziwy, ale nie jest groźny – i nie będzie trwał w tej sile zawsze. Bądź dziś dla siebie jak dobry przyjaciel."],seed);
+  else if(a>=7) warm=pick(["Napięcie jest dziś duże. To układ nerwowy próbuje Cię chronić – możesz mu podziękować i dać mu chwilę spokoju.","Dużo w Tobie dziś niepokoju. To zrozumiałe. Kilka długich wydechów to sygnał dla mózgu, że jest bezpiecznie."],seed);
+  else if(m<=1) warm=pick(["Gorszy nastrój to nie porażka. Każdy ma takie dni – i każdy zasługuje wtedy na życzliwość. Ty też.","Ciężko dziś na duszy. Nie musisz udawać, że jest dobrze. Wystarczy odrobina więcej ciepła dla siebie niż zwykle."],seed);
+  else if(p<=3&&m>=3) warm=pick(["Zauważ ten lepszy moment. Mózg uczy się bezpieczeństwa także z dobrych chwil – warto go poczuć całym ciałem.","Dziś jest lżej. Zapamiętaj, co pomogło – sen, ruch, ludzie, spokój. To Twoje dowody, że ciało jest bezpieczne."],seed);
+  else warm=pick(["Ból jest obecny, ale nie mówi wszystkiego o Tobie. Jesteś kimś więcej niż ten jeden dzień.","Zwyczajny dzień z bólem w tle. Możesz go przyjąć bez walki i zrobić dziś jedną małą, dobrą rzecz dla siebie."],seed);
+  let delta="";
+  if(pr){const d=p-pr.pain;delta=d<=-2?`Ból o ${-d} niższy niż w ostatnim wpisie`:d>=2?`Ból wyższy niż ostatnio – wahania są normalną częścią zdrowienia`:d<0?"Ból trochę niższy niż ostatnio":d===0?"Ból taki jak ostatnio":"Ból podobny jak ostatnio"}
+  const ex=p>=7?EX.find(x=>x.id==="somatic"):a>=6?EX.find(x=>x.id==="breath"):m<=1?EX.find(x=>x.id==="safe"):EX.find(x=>x.id==="pmr");
+  return{head,reinf,warm,delta,ex};
+}
+function renderDone(e){
+  const c=cheer(e);
+  $("#ciDone").innerHTML=`<p class="meta">${editDate===today()?"Dzisiejszy wpis":"Wpis z "+esc(fmt(editDate,{day:"numeric",month:"long"}))} · lęk ${Number(e.anx)} · ${esc(MOODS[e.mood]||"")}</p>`+
+    `<h2>${c.head}</h2><p class="mute">${c.reinf}</p>${c.delta?`<span class="delta">${c.delta}</span>`:""}<p class="warm">${c.warm}</p>`+
+    `<div class="ctl"><button class="btn" data-ex="${c.ex.id}">${c.ex.t}</button><button class="btn ghost" id="editEntry">Zmień wpis</button></div>`;
+}
+function fillForm(){
+  const e=S.entries[editDate];
+  const done=!!e&&!editing;$("#checkin").hidden=done;$("#ciDone").hidden=!done;$("#dialLbl").textContent=done?"ból dziś":"ból teraz";
+  if(done){renderDone(e);drawDial(e.pain);return}
+  $("#pain").value=e?e.pain:5;$("#anx").value=e?e.anx:5;mood=e?e.mood:2;$("#note").value=e?e.note||"":"";
+  $("#painV").textContent=$("#pain").value;$("#anxV").textContent=$("#anx").value;
+  $("#ciTitle").textContent=editDate===today()?(e?"Dzisiejszy wpis":"Jak się dziś czujesz?"):"Wpis z "+fmt(editDate,{day:"numeric",month:"long"});
+  drawDial(e?e.pain:Number($("#pain").value));renderMood();
+}
+function renderMood(){$("#mood").innerHTML=MOODS.map((m,i)=>`<button type="button" class="chip" data-m="${i}" aria-pressed="${i===mood}">${m}</button>`).join("")}
+function renderPlan(){
+  const next=LESSONS.findIndex((_,i)=>!S.lessons.includes(i));
+  const doneToday=S.sessions.filter(s=>s.date===today()).length;
+  const ex=EX[new Date().getDate()%2===0?0:1];
+  $("#plan").innerHTML=(next>=0?`<button class="tile" data-lesson="${next}"><span class="ic">${next+1}</span><span><small>Lekcja · ${LESSONS[next].m}</small><b>${LESSONS[next].t}</b></span></button>`:`<div class="tile"><span class="ic">✓</span><span><b>Wszystkie lekcje ukończone</b><small>Wracaj do nich, gdy potrzebujesz przypomnienia.</small></span></div>`)+
+  `<button class="tile" data-ex="${ex.id}"><span class="ic">${ex.ic}</span><span><small>Ćwiczenie · ${ex.d}</small><b>${ex.t}</b></span></button>`+
+  (doneToday?`<p class="small mute" style="margin:0">Dziś: ${doneToday} ${doneToday===1?"ćwiczenie":"ćwiczenia"} za Tobą. Dobra robota.</p>`:"");
+  const d=new Date(),dow=(d.getDay()+6)%7,mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()-dow);
+  $("#week").innerHTML=["Pn","Wt","Śr","Cz","Pt","So","Nd"].map((n,i)=>{const k=ymd(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i));return `<span>${n}<i class="${S.sessions.some(s=>s.date===k)?"on":""}"></i></span>`}).join("");
+}
+function hello(){$("#hello").textContent="Cześć"}
+
+/* --- lekcje i ćwiczenia --- */
+function renderLessons(){
+  $("#lessBar").style.width=(S.lessons.length/LESSONS.length*100)+"%";
+  $("#lessonList").innerHTML=LESSONS.map((l,i)=>`<button class="tile lesson ${S.lessons.includes(i)?"done":""}" data-lesson="${i}"><span class="ic">${S.lessons.includes(i)?"✓":i+1}</span><span><b>${l.t}</b><small>${l.m}${S.lessons.includes(i)?" · przeczytane":""}</small></span></button>`).join("");
+  $("#exList").innerHTML=EX.map(e=>`<button class="tile" data-ex="${e.id}"><span class="ic">${e.ic}</span><span><b>${e.t}</b><small>${e.d}</small></span></button>`).join("");
+}
+
+/* --- dziennik --- */
+function renderLog(){
+  const keys=Object.keys(S.entries).sort().reverse();
+  const avg=(from,to)=>{const v=keys.filter(k=>k>=from&&k<=to).map(k=>S.entries[k].pain);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  const d=new Date(),k=n=>ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()-n));
+  const a1=avg(k(6),k(0)),a2=avg(k(13),k(7));
+  let streak=0;for(let i=0;;i++){if(S.sessions.some(s=>s.date===k(i)))streak++;else if(i>0)break;else continue;if(i>400)break}
+  const diff=a1!=null&&a2!=null?(a1-a2):null;
+  $("#stats").innerHTML=`<div class="stat"><b>${a1==null?"–":a1.toFixed(1)}</b><span>śr. ból, 7 dni</span></div>`+
+  `<div class="stat"><b>${diff==null?"–":(diff>0?"+":"")+diff.toFixed(1)}</b><span>vs poprzedni tydz.</span></div>`+
+  `<div class="stat"><b>${streak}</b><span>dni praktyki z rzędu</span></div>`;
+  $("#entries").innerHTML=keys.length?keys.slice(0,60).map(x=>{const e=S.entries[x];return `<button class="entry" data-date="${x}"><span class="d">${esc(fmt(x))}</span><span class="n">${esc(e.note||MOODS[e.mood]||"")}</span><span class="p">${Number(e.pain)}</span></button>`}).join(""):`<div class="empty">Tu pojawią się Twoje wpisy.<br>Zacznij od zakładki „Dziś”.</div>`;
+  const fl=S.flares||[];$("#flareH").hidden=$("#flareP").hidden=!fl.length;
+  $("#flares").innerHTML=fl.slice(0,30).map(f=>`<div class="entry" style="grid-template-columns:72px minmax(0,1fr)"><span class="d">${esc(fmt(f.date))}</span><span style="font-size:14px">${esc(f.note)}</span></div>`).join("");
+  drawChart();
+}
+const chart=$("#chart");
+function drawChart(){
+  const W=chart.clientWidth,H=chart.clientHeight;if(!W)return;
+  const L=26,R=8,T=10,B=24,d=new Date(),days=[];
+  for(let i=29;i>=0;i--)days.push(ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()-i)));
+  const x=i=>L+i*(W-L-R)/29,y=v=>T+(10-v)*(H-T-B)/10;
+  const line=(f,c,dash)=>{let p="",pts="";days.forEach((k,i)=>{const e=S.entries[k];if(e){p+=(p?"L":"M")+x(i).toFixed(1)+","+y(f(e)).toFixed(1);pts+=`<circle cx="${x(i)}" cy="${y(f(e))}" r="3.5" fill="${c}"/>`}});return `<path d="${p}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" ${dash?'stroke-dasharray="5 5"':""}/>`+pts};
+  let g="";[0,5,10].forEach(v=>g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`);
+  g+=`<text x="${L}" y="${H-6}" font-size="12" fill="var(--mute)">${fmt(days[0])}</text><text x="${W-R}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--mute)">dziś</text>`;
+  chart.innerHTML=g+line(e=>e.anx,"var(--sand)",1)+line(e=>e.pain,"var(--acc)");
+  if(!Object.keys(S.entries).length)chart.innerHTML+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="14" fill="var(--mute)">Brak wpisów z ostatnich 30 dni</text>`;
+}
+const ro=new ResizeObserver(drawChart);ro.observe(chart);
+
+function renderAll(){fillForm();renderPlan();renderLessons();renderLog()}
+
+/* --- panel --- */
+let timer=null,running=false;
+function openSheet(title,html){$("#sheetTitle").textContent=title;$("#sheetBody").innerHTML=html;$("#sheet").classList.add("on");$("#sheet").scrollTop=0;document.body.style.overflow="hidden";$("#closeSheet").focus()}
+function closeSheet(){stopRun();$("#sheet").classList.remove("on");document.body.style.overflow=""}
+function stopRun(){running=false;clearTimeout(timer);clearInterval(timer);natureStop();stopVoice();if(tts)try{tts.stop()}catch(e){}}
+function openLesson(i){
+  const l=LESSONS[i];
+  openSheet(`Lekcja ${i+1} z ${LESSONS.length}`,`<article class="read"><h2>${l.t}</h2>${l.b.map(p=>`<p>${p.includes("•")?p.split("•").filter(Boolean).map(s=>"• "+s.trim()).join("<br>"):p}</p>`).join("")}<div class="keep">${l.k}</div>
+  <div class="ctl" style="justify-content:flex-start">${tts?`<button class="btn ghost" id="readAloud">Czytaj na głos</button>`:""}<button class="btn" id="doneLesson" data-i="${i}">${S.lessons.includes(i)?"Przeczytane ✓":"Oznacz jako przeczytane"}</button></div></article>`);
+}
+/* --- preferencje: głos i dźwięki --- */
+const PK="ukojenie-prefs";let P={voice:"airy",sound:true,guide:true,breath:true,vol:.6,bmode:"426"};
+try{Object.assign(P,JSON.parse(localStorage.getItem(PK)||"{}"))}catch(e){}
+P.voice="airy";
+const saveP=()=>{try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}};
+const VOICES=[["airy","Głos 1"],["rounded","Głos 2"],["buttery","Głos 3"],["glassy","Głos 4"]];
+function renderVoices(){$("#guideRow").hidden=!tts;$("#guideNote").hidden=!!tts;$("#guidePref").checked=P.guide;$("#breathPref").checked=P.breath;$("#soundPref").checked=P.sound;$("#volPref").value=Math.round(P.vol*100);$("#volV").textContent=Math.round(P.vol*100)+"%"}
+const voiceOn=()=>tts&&$("#voice")?.checked;
+const speakP=(t,rate=.78)=>tts.speak(t,{language:"pl",rate,voice:P.voice}).catch(()=>{});
+const say=t=>{if(voiceOn())speakP(t)};
+function voiceToggle(kind){return tts||hasVoice(kind)?`<label class="toggle"><input type="checkbox" id="voice" ${P.guide?"checked":""}> Prowadzenie głosem</label>`:""}
+function soundToggle(br=true){return `<div class="ctl" style="margin-top:4px;gap:4px 18px">${br?`<label class="toggle"><input type="checkbox" id="bsnd" ${P.breath?"checked":""}> Dźwięk oddechu</label>`:""}<label class="toggle"><input type="checkbox" id="snd" ${P.sound?"checked":""}> Dźwięki natury</label></div><label class="volrow"><span>Głośność</span><input type="range" id="vol" min="0" max="100" step="5" value="${Math.round(P.vol*100)}" aria-label="Głośność dźwięków natury"></label>`}
+
+/* --- dźwięk oddechu: prawdziwe nagranie, pocięte na wdechy i wydechy i rozciągnięte do tempa aplikacji
+   (wdech ~3,6 s z 4 s, wydech ~5,4 s z 6 s); dwa warianty każdego, losowane, żeby nie brzmiało jak pętla --- */
+const BR={wdech:[],wydech:[],wydechDl:[]};let brLoad=null;
+const getSnd=n=>new Promise(ok=>ok(Uint8Array.from(atob(SND[n]),c=>c.charCodeAt(0)).buffer));
+const getAC=()=>AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+function loadBreath(){
+  if(brLoad)return brLoad;
+  try{getAC()}catch(e){return Promise.resolve()}
+  brLoad=Promise.all(["wdech-1","wdech-2","wydech-1","wydech-2","wydech-dl-1","wydech-dl-2"].map(n=>getSnd(n)
+    .then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).then(b=>BR[n.startsWith("wydech-dl")?"wydechDl":n.split("-")[0]].push(b))))
+    .catch(()=>{brLoad=null});
+  return brLoad;
+}
+function playBreath(inh,long){
+  const list=BR[inh?"wdech":long&&BR.wydechDl.length?"wydechDl":"wydech"];if(!list.length)return;
+  const s=AC.createBufferSource(),g=AC.createGain();s.buffer=list[Math.floor(Math.random()*list.length)];g.gain.value=.4*natGain();
+  s.connect(g).connect(AC.destination);s.start(AC.currentTime+.02);
+}
+function breathCue(inh,long){
+  if(!P.breath)return;
+  try{
+    getAC();AC.resume();
+    if(BR.wdech.length&&BR.wydech.length)return playBreath(inh,long);
+    const t0=Date.now();loadBreath().then(()=>{if(running&&P.breath&&Date.now()-t0<700)playBreath(inh,long)});
+  }catch(e){}
+}
+
+/* --- dźwięki natury: nagranie woda + ptaki (sounds/woda-ptaki.mp3), zapętlone z płynnym przenikaniem --- */
+let AC=null,nat=null,natBuf=null,natLoad=null,prevT=null;
+const natGain=()=>P.vol*P.vol;
+const UP=new Float32Array(48).map((_,i)=>Math.sin(i/47*Math.PI/2)),DN=UP.slice().reverse();
+function loadNature(){
+  if(natBuf)return Promise.resolve(natBuf);
+  if(!natLoad)natLoad=getSnd("woda-ptaki")
+    .then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).then(b=>natBuf=b).catch(e=>{natLoad=null;throw e});
+  return natLoad;
+}
+function natureStart(){
+  if(!P.sound||nat)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();
+    const t0=AC.currentTime,master=AC.createGain();master.gain.setValueAtTime(0,t0);master.gain.linearRampToValueAtTime(natGain(),t0+3);master.connect(AC.destination);
+    const me={master,srcs:[],tm:null};nat=me;
+    loadNature().then(buf=>{
+      if(nat!==me)return;
+      const D=buf.duration,X=Math.min(3,D/4);let at=AC.currentTime+.05;
+      const play=()=>{
+        if(nat!==me)return;
+        const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;s.connect(g).connect(master);
+        g.gain.setValueCurveAtTime(UP,at,X);g.gain.setValueCurveAtTime(DN,at+D-X,X);
+        s.start(at);s.stop(at+D);me.srcs.push(s);if(me.srcs.length>4)me.srcs.shift();
+        at+=D-X;me.tm=setTimeout(play,Math.max(0,(at-AC.currentTime-4)*1000));
+      };
+      play();
+    }).catch(()=>{if(nat===me)synthNature(me)});
+  }catch(e){nat=null}
+}
+function natSetVol(){if(!nat||!AC)return;const t=AC.currentTime;nat.master.gain.cancelScheduledValues(t);nat.master.gain.setTargetAtTime(natGain(),t,.08)}
+function natPreview(){if(running||!P.sound)return;natureStart();clearTimeout(prevT);prevT=setTimeout(()=>{if(!running)natureStop()},3500)}
+/* zapasowo, gdy plik się nie wczyta: syntetyczny szum wody + rzadkie ptaki */
+function synthNature(me){
+  try{
+    const master=me.master;
+    const len=AC.sampleRate*6,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);let last=0;
+    for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2}
+    const src=AC.createBufferSource();src.buffer=buf;src.loop=true;
+    const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=520;lp.Q.value=.6;
+    const lfo=AC.createOscillator();lfo.frequency.value=.07;const lg=AC.createGain();lg.gain.value=220;lfo.connect(lg).connect(lp.frequency);
+    const wg=AC.createGain();wg.gain.value=.4;const lfo2=AC.createOscillator();lfo2.frequency.value=.11;const lg2=AC.createGain();lg2.gain.value=.12;lfo2.connect(lg2).connect(wg.gain);
+    src.connect(lp).connect(wg).connect(master);src.start();lfo.start();lfo2.start();
+    me.srcs.push(src,lfo,lfo2);
+    const chirp=()=>{if(nat!==me)return;const t=AC.currentTime+.05,n=2+Math.floor(Math.random()*3),base=2600+Math.random()*1600;
+      const pan=AC.createStereoPanner?AC.createStereoPanner():null;if(pan){pan.pan.value=Math.random()*1.4-.7;pan.connect(master)}
+      for(let k=0;k<n;k++){const s=t+k*.14,o=AC.createOscillator(),g=AC.createGain();o.type="sine";
+        o.frequency.setValueAtTime(base,s);o.frequency.exponentialRampToValueAtTime(base*1.3,s+.07);
+        g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.05,s+.012);g.gain.exponentialRampToValueAtTime(.0001,s+.1);
+        o.connect(g).connect(pan||master);o.start(s);o.stop(s+.12)}
+      me.tm=setTimeout(chirp,4500+Math.random()*9000)};
+    me.tm=setTimeout(chirp,2500);
+  }catch(e){nat=null}
+}
+function natureStop(){if(!nat||!AC)return;const n=nat;nat=null;clearTimeout(n.tm);
+  try{const t=AC.currentTime;n.master.gain.cancelScheduledValues(t);n.master.gain.setValueAtTime(n.master.gain.value,t);n.master.gain.linearRampToValueAtTime(0,t+1.5);
+  setTimeout(()=>{n.srcs.forEach(s=>{try{s.stop()}catch(e){}});n.master.disconnect()},1700)}catch(e){}}
+
+/* --- ćwiczenia --- */
+function openEx(id){
+  if(id==="somatic"){
+    loadVoice("somatic");openSheet("Śledzenie somatyczne",`<div class="run"><div class="orb" id="orb"></div><p class="step" id="step">Znajdź spokojne miejsce. Gdy będziesz gotowy, zacznij.</p><div class="prog"><i id="prog"></i></div>${voiceToggle("somatic")}${soundToggle(false)}<div class="ctl"><button class="btn" id="go" data-run="somatic">Zacznij</button></div></div>`);
+  }else if(id==="pmr"){
+    loadVoice("pmr");openSheet("Relaksacja mięśni",`<div class="run"><div class="orb" id="orb"></div><p class="step" id="step">Skrócona relaksacja Jacobsona. Napinaj tylko delikatnie, a miejsca, które bolą, pomijaj.</p><div class="prog"><i id="prog"></i></div>${voiceToggle("pmr")}${soundToggle(false)}<div class="ctl"><button class="btn" id="go" data-run="pmr">Zacznij (ok. 5 min)</button></div></div>`);
+  }else if(id==="breath"){
+    loadBreath();openSheet("Oddech",`<div class="run"><div class="chips" style="justify-content:center;margin:4px 0 0">${Object.keys(BMODES).map(k=>`<button type="button" class="chip" data-bm="${k}">${BMODES[k].n}</button>`).join("")}</div><div class="orb" id="orb"></div><p class="step" id="step"></p><div class="prog"><i id="prog"></i></div>${soundToggle()}<div class="ctl"><button class="btn" id="go" data-run="breath">Zacznij (3 min)</button></div></div>`);bmodeUI();
+  }else if(id==="write"){
+    const p=PROMPTS[Math.floor(Math.random()*PROMPTS.length)];
+    openSheet("Ekspresyjne pisanie",`<div class="read"><p class="mute">Pisz przez 10 minut, nie zatrzymując się. Bez poprawiania i oceniania. To tylko dla Ciebie.</p><div class="keep">Podpowiedź: ${p}</div><p><b id="wclock">10:00</b> <button class="btn ghost" id="wstart" style="margin-left:8px">Start</button></p><textarea id="wtext" rows="12" placeholder="Zacznij pisać…"></textarea><div class="ctl" style="justify-content:flex-start"><button class="btn ghost" id="wdestroy">Zniszcz tekst</button><button class="btn" id="wkeep">Zachowaj w dzienniku</button></div><p class="small mute">Wiele osób woli tekst zniszczyć – liczy się samo wyrażenie emocji.</p>${S.writings.length?`<h3 style="margin-top:24px">Zachowane wpisy</h3>`+S.writings.slice(0,10).map(w=>`<details class="card" style="margin-top:8px"><summary>${esc(fmt(w.date,{day:"numeric",month:"long"}))}</summary><p style="white-space:pre-wrap">${esc(w.text)}</p></details>`).join(""):""}</div>`);
+  }else{
+    openSheet("Wiadomości bezpieczeństwa",`<div class="run"><p class="msg" id="msg">${SAFE[0]}</p><p class="small mute">Powtórz zdanie w myślach, powoli, kilka razy.</p><div class="ctl">${tts?`<button class="btn ghost" id="sayMsg">Odczytaj</button>`:""}<button class="btn" id="nextMsg">Kolejne</button></div></div>`);
+    $("#sheetBody").dataset.i=0;
+  }
+}
+const SCRIPTS={somatic:[SOMATIC,"Koniec. Zauważ, jak się teraz czujesz – bez oceniania.",4],pmr:[PMR,"Gotowe. Ciało pamięta to rozluźnienie – możesz do niego wracać.",5],ground:[GROUND,"Jesteś tu i teraz. To była dobra robota.",2]};
+/* nagrany głos lektorki (sounds/glos-*.mp3): gra tak samo w Claude, na GitHubie i na telefonach */
+const clips=(p,n)=>({steps:Array.from({length:n},(_,i)=>p+String(i+1).padStart(2,"0")),end:p+"koniec"});
+const VOICE={pmr:clips("glos-rel-",14),somatic:clips("glos-som-",9)};
+const VC={},vcLoad={};let curVoice=null;
+function loadVoice(kind){
+  const v=VOICE[kind];if(!v)return Promise.resolve();if(vcLoad[kind])return vcLoad[kind];
+  try{getAC()}catch(e){return Promise.resolve()}
+  vcLoad[kind]=Promise.all([...v.steps,v.end].map(n=>VC[n]?null:getSnd(n).then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).then(b=>{VC[n]=b}))).catch(()=>{vcLoad[kind]=null});
+  return vcLoad[kind];
+}
+const hasVoice=kind=>!!VOICE[kind];
+function stopVoice(){if(curVoice){try{curVoice.stop()}catch(e){}curVoice=null}}
+function playVoice(n){
+  const b=VC[n];if(!b||!$("#voice")?.checked)return 0;
+  try{getAC();AC.resume();stopVoice();const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=.95;s.buffer=b;s.connect(g).connect(AC.destination);s.start(AC.currentTime+.05);curVoice=s;return b.duration}catch(e){return 0}
+}
+function runGuided(kind,onEnd){
+  const [steps,endTxt,min]=SCRIPTS[kind];const V=VOICE[kind];running=true;let i=0,el=0;const total=steps.reduce((a,s)=>a+s[1],0);
+  natureStart();const go=$("#go");if(go)go.textContent="Zatrzymaj";$("#orb")?.classList.add("big");
+  const next=()=>{if(!running)return;
+    if(i>=steps.length){running=false;natureStop();$("#step").textContent=endTxt;$("#prog").style.width="100%";if(!(V&&playVoice(V.end)))say(endTxt);logSession(kind,min);if(go)go.textContent="Gotowe";onEnd&&onEnd();return}
+    const [t,s,tense]=steps[i];$("#step").textContent=t.replace(/\.{4}/g,"…");const vd=V?playVoice(V.steps[i]):0;if(!vd&&!V)say(t);el+=s;$("#prog").style.width=(el/total*100)+"%";
+    const orb=$("#orb");if(orb&&kind==="pmr"){orb.style.transitionDuration=tense?"2s":"5s";orb.classList.toggle("big",!tense)}
+    i++;timer=setTimeout(next,Math.max(s,vd?vd+1.5:0)*1000)};
+  next();
+}
+/* rytmy oddechu: [faza, sekundy]; in = wdech, hold = zatrzymanie po wdechu, out = wydech, rest = pauza po wydechu */
+const BMODES={"426":{n:"4–2–6",d:"Wdech nosem przez 4 sekundy, zatrzymaj oddech na 2, wydech ustami przez 6. Wydłużony wydech uspokaja układ nerwowy.",ph:[["in",4],["hold",2],["out",6]]},
+  "pro":{n:"Pro 4–4–10–2",d:"Wdech przez 4 sekundy, zatrzymanie na 4, bardzo długi wydech przez 10, pauza 2. Głębsze wyciszenie – dla osób, którym 4–2–6 przychodzi już łatwo.",ph:[["in",4],["hold",4],["out",10],["rest",2]]}};
+function bmodeUI(){const m=BMODES[P.bmode]||BMODES["426"];document.querySelectorAll("[data-bm]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.bm===(BMODES[P.bmode]?P.bmode:"426")));if(!running&&$("#step"))$("#step").textContent=m.d}
+function breathLoop(total,onTick,onEnd,mode="426",keep=false){
+  running=true;let t=0;const orb=$("#orb"),M=BMODES[mode]||BMODES["426"],cycle=M.ph.reduce((a,p)=>a+p[1],0),at={};
+  {let s=0;M.ph.forEach(p=>{at[s]=p;s+=p[1]})}
+  const cyc=()=>{if(!running)return;const p=at[t%cycle];
+    if(t===0)natureStart();
+    if(p){const[k,s]=p;
+      if(k==="in"){orb.style.transitionDuration=s+"s";orb.classList.add("big");$("#step").textContent="Wdech…";breathCue(true)}
+      if(k==="hold")$("#step").textContent="Zatrzymaj oddech…";
+      if(k==="out"){orb.style.transitionDuration=s+"s";orb.classList.remove("big");$("#step").textContent=s>=8?"Długi wydech…":"Wydech…";breathCue(false,s>=8)}
+      if(k==="rest")$("#step").textContent="Pauza…"}
+    $("#prog").style.width=(t/total*100)+"%";onTick&&onTick(t);t++;
+    if(t>total){running=false;if(!keep)natureStop();onEnd();return}
+    timer=setTimeout(cyc,1000)};
+  cyc();
+}
+function runBreath(){$("#go").textContent="Zatrzymaj";breathLoop(180,null,()=>{$("#step").textContent="Dobrze. Posiedź jeszcze chwilę w ciszy.";$("#go").textContent="Gotowe";logSession("breath",3)},P.bmode)}
+
+/* --- SOS --- */
+const SOS_SAFE=["Jesteś bezpieczny. To minie.","To alarm w układzie nerwowym, nie uszkodzenie.","Nie musisz nic robić. Tylko oddychaj.","Twoje ciało jest silne.","Ta fala już się kiedyś uspokoiła. Uspokoi się i teraz.","Wydech może być długi i powolny."];
+function openSOS(){
+  loadBreath();openSheet("Trudna chwila",`<div class="run"><div class="orb" id="orb"></div><p class="step" id="step">Wdech…</p><p class="small mute" id="sosMsg" style="min-height:3em;max-width:30ch;margin:6px auto 0;font-size:16px">${SOS_SAFE[0]}</p><div class="prog"><i id="prog"></i></div>${voiceToggle()}${soundToggle()}
+  <div class="after" id="after"><h3 style="margin-top:10px">Jak teraz?</h3><div class="choices"><button class="btn" id="sosOk">Lepiej</button><button class="btn ghost" id="sosMore">Jeszcze chwila</button></div></div>
+  <div class="after" id="more"><div class="choices"><button class="btn" id="sosAgain">Jeszcze raz: oddech i uziemienie</button><button class="btn ghost" data-ex="somatic">Śledzenie somatyczne</button></div></div>
+  <div class="after" id="note"><p class="small mute">Opcjonalnie: co działo się tuż przed? To pomoże zauważyć wyzwalacze.</p><textarea id="sosNote" rows="3" placeholder="Np. stresujący telefon, długie siedzenie, zła noc…"></textarea><div class="choices"><button class="btn" id="sosSave">Zapisz i zamknij</button><button class="btn ghost" id="closeSheet2">Zamknij bez zapisu</button></div></div>
+  <p class="emerg">Jeśli to nagły stan medyczny – dzwoń pod 112.</p></div>`);
+  sosBreath();
+}
+function sosBreath(){
+  ["after","more","note"].forEach(x=>$("#"+x).classList.remove("on"));$("#prog").parentElement.hidden=false;$("#step").hidden=false;
+  /* najpierw 5 spokojnych oddechów 4–2–6, potem samo przechodzi w uziemienie 5-4-3-2-1 – bez wyborów w trudnej chwili */
+  $("#sosMsg").textContent=SOS_SAFE[0];
+  breathLoop(60,t=>{if(t&&t%15===0)$("#sosMsg").textContent=SOS_SAFE[(t/15)%SOS_SAFE.length]},()=>{
+    $("#step").textContent="Dobrze.";$("#sosMsg").textContent="Teraz przenieś uwagę na to, co jest wokół Ciebie.";$("#prog").style.width="0";
+    timer=setTimeout(()=>{$("#sosMsg").textContent="";runGuided("ground",()=>$("#after").classList.add("on"))},3000)},"426",true);
+}
+
+/* --- zdarzenia --- */
+$("#pain").addEventListener("input",e=>{$("#painV").textContent=e.target.value;drawDial(Number(e.target.value))});
+document.addEventListener("change",e=>{const id=e.target.id,v=e.target.checked;
+  if(id==="guidePref"||id==="voice"){P.guide=v;if(!v&&tts)try{tts.stop()}catch(x){}}
+  else if(id==="breathPref"||id==="bsnd")P.breath=v;
+  else if(id==="soundPref"||id==="snd"){P.sound=v;if(v&&running)natureStart();else if(!v)natureStop()}
+  else return;
+  saveP();renderVoices()});
+$("#anx").addEventListener("input",e=>$("#anxV").textContent=e.target.value);
+document.addEventListener("input",e=>{const id=e.target.id;if(id!=="vol"&&id!=="volPref")return;P.vol=Number(e.target.value)/100;$("#volV").textContent=e.target.value+"%";natSetVol();if(id==="volPref")natPreview();saveP()});
+$("#mood").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b){mood=Number(b.dataset.m);renderMood()}});
+$("#checkin").addEventListener("submit",async e=>{e.preventDefault();
+  const v={date:editDate,pain:Number($("#pain").value),anx:Number($("#anx").value),mood,note:$("#note").value.trim().slice(0,2000),ts:Date.now()};
+  S.entries[editDate]=v;$("#savedMsg").textContent="Zapisywanie…";editing=false;drawDial(0);await put("d-"+editDate,v);
+  $("#savedMsg").textContent="";editDate=today();renderAll();requestAnimationFrame(()=>drawDial(v.pain))});
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-lesson],[data-ex],[data-date],[data-voice],#sosBtn,#sosOk,#sosMore,#sosAgain,#sosGround,#sosSave,#closeSheet2,#closeSheet,#doneLesson,#readAloud,#go,#nextMsg,#sayMsg,#wstart,#wdestroy,#wkeep,#editEntry,[data-bm]");if(!t)return;
+  if(t.dataset.lesson!=null)return openLesson(Number(t.dataset.lesson));
+  if(t.dataset.ex){stopRun();return openEx(t.dataset.ex)}
+  if(t.dataset.voice){P.voice=t.dataset.voice;saveP();renderVoices();speakP("Cześć. Jestem tu, żeby pomóc ci się odprężyć.");return}
+  if(t.id==="sosBtn")return openSOS();
+  if(t.id==="sosOk"){$("#after").classList.remove("on");$("#note").classList.add("on");$("#sosNote").focus();return}
+  if(t.id==="sosMore"){$("#after").classList.remove("on");$("#more").classList.add("on");return}
+  if(t.id==="sosAgain")return sosBreath();
+  if(t.id==="sosGround"){$("#more").classList.remove("on");$("#sosMsg").textContent="";if(tts&&!$("#voice"))$("#prog").insertAdjacentHTML("afterend",voiceToggle());return runGuided("ground",()=>$("#note").classList.add("on"))}
+  if(t.id==="sosSave"){const txt=$("#sosNote").value.trim();if(txt){const f={date:today(),note:txt.slice(0,2000),ts:Date.now()};S.flares.unshift(f);put("f-"+f.ts,f);renderLog()}return closeSheet()}
+  if(t.id==="closeSheet2")return closeSheet();
+  if(t.dataset.date){editDate=t.dataset.date;editing=true;fillForm();location.hash="dzis";return}
+  if(t.id==="editEntry"){editing=true;fillForm();$("#pain").focus();return}
+  if(t.dataset.bm){if(running)return;P.bmode=t.dataset.bm;saveP();bmodeUI();return}
+  const id=t.id,title=$("#sheetTitle").textContent;
+  if(id==="closeSheet")return closeSheet();
+  if(id==="doneLesson"){const i=Number(t.dataset.i);if(!S.lessons.includes(i)){S.lessons.push(i);saveProgress();renderAll()}t.textContent="Przeczytane ✓";return}
+  if(id==="readAloud"){const a=$(".read");speakP(a.innerText.replace(/Czytaj na głos[\s\S]*$/,"").slice(0,2000),.88);return}
+  if(id==="go"){if(t.textContent==="Gotowe")return closeSheet();if(running){stopRun();t.textContent="Zacznij od nowa";return}return t.dataset.run==="breath"?runBreath():runGuided(t.dataset.run)}
+  if(id==="nextMsg"){const b=$("#sheetBody");const i=(Number(b.dataset.i)+1)%SAFE.length;b.dataset.i=i;$("#msg").textContent=SAFE[i];if(i===SAFE.length-1)logSession("safe",2);return}
+  if(id==="sayMsg"){speakP($("#msg").textContent);return}
+  if(id==="wstart"){if(running)return;running=true;let s=600;t.textContent="Trwa…";$("#wtext").focus();timer=setInterval(()=>{s--;$("#wclock").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");if(s<=0){clearInterval(timer);running=false;$("#wclock").textContent="Czas minął – dokończ myśl";t.textContent="Start"}},1000);return}
+  if(id==="wdestroy"){$("#wtext").value="";logSession("write",10);closeSheet();return}
+  if(id==="wkeep"){const txt=$("#wtext").value.trim();if(!txt)return;const w={date:today(),text:txt.slice(0,20000),ts:Date.now()};S.writings.unshift(w);put("w-"+w.ts,w);logSession("write",10);closeSheet();return}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#sheet").classList.contains("on"))closeSheet()});
+
+/* --- nawigacja --- */
+const VIEWS=["dzis","lekcje","cwiczenia","dziennik"];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"dzis";
+  VIEWS.forEach(n=>{$("#v-"+n).classList.toggle("on",n===v);document.querySelector(`.tabs a[href="#${n}"]`).toggleAttribute("aria-current",n===v);if(n===v)document.querySelector(`.tabs a[href="#${n}"]`).setAttribute("aria-current","page")});
+  if(v==="dziennik")drawChart();window.scrollTo(0,0)}
+window.addEventListener("hashchange",route);
+
+loadLocal();hello();route();renderAll();renderVoices();connect();
+}
+</script>
+</body>
+</html>
