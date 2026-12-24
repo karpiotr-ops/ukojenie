@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ukojenie – ból przewlekły</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="ikona-192.png">
+<meta name="theme-color" content="#4a7d73">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ukojenie">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -467,7 +475,7 @@ function stopRun(){running=false;clearTimeout(timer);clearInterval(timer);nature
 function openLesson(i){
   const l=LESSONS[i];
   openSheet(`Lekcja ${i+1} z ${LESSONS.length}`,`<article class="read"><h2>${l.t}</h2>${l.b.map(p=>{if(!p.includes("•"))return `<p>${p}</p>`;const[head,...rest]=p.split("•");return `<p>${head.trim()?head.trim()+"<br>":""}${rest.map(s=>"• "+s.trim()).join("<br>")}</p>`}).join("")}<div class="keep">${l.k}</div><div class="keep task"><small>Wskazówka na dziś</small>${l.z}</div>
-  <div class="ctl" style="justify-content:flex-start">${l.x?`<button class="btn ghost" data-ex="${l.x}">Otwórz: ${esc(EX.find(e=>e.id===l.x).t)}</button>`:""}${tts?`<button class="btn ghost" id="readAloud">Czytaj na głos</button>`:""}<button class="btn" id="doneLesson" data-i="${i}">${isRead(i)?"Przeczytane ✓":"Oznacz jako przeczytane"}</button></div></article>`);
+  <div class="ctl" style="justify-content:flex-start">${l.x?`<button class="btn ghost" data-ex="${l.x}">Otwórz: ${esc(EX.find(e=>e.id===l.x).t)}</button>`:""}<button class="btn" id="doneLesson" data-i="${i}">${isRead(i)?"Przeczytane ✓":"Oznacz jako przeczytane"}</button></div></article>`);
 }
 /* --- preferencje: głos i dźwięki --- */
 const PK="ukojenie-prefs";let P={voice:"airy",sound:true,guide:true,breath:true,vol:.6,bvol:.85,bmode:"box"};
